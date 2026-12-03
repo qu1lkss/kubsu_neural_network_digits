@@ -29,6 +29,7 @@ public partial class FormMain : Window
     // Обработчик события клика кнопки "Распознать"
     private async void recognizebutton_Click(object? sender, RoutedEventArgs e)
     {
+        button_Testing.IsEnabled = false;
         button_Recognize.IsEnabled = false;
         button_Training.IsEnabled = false;
         try
@@ -57,12 +58,14 @@ public partial class FormMain : Window
         {
             button_Recognize.IsEnabled = true;
             button_Training.IsEnabled = true;
+            button_Testing.IsEnabled = true;
         }
     }
 
     // Обработчик события клика кнопки "Обучить"
     private async void trainbutton_Click(object? sender, RoutedEventArgs e)
     {
+        button_Testing.IsEnabled = false;
         button_Training.IsEnabled = false;
         button_Recognize.IsEnabled = false;
         try
@@ -90,6 +93,41 @@ public partial class FormMain : Window
         {
             button_Recognize.IsEnabled = true;
             button_Training.IsEnabled = true;
+            button_Testing.IsEnabled = true;
+        }
+    }
+
+    // Обработчик события клика кнопки "Тестировать"
+    private async void button_Testing_Click(object? sender, RoutedEventArgs e)
+    {
+        button_Testing.IsEnabled = button_Training.IsEnabled = button_Recognize.IsEnabled = false;
+        try
+        {
+            if (!networkInitialized)
+            {
+                await network.InitializeAsync();
+                networkInitialized = true;
+            }
+
+            network.Test();
+            for (int i = 0; i < network.E_error_avr.Length; i++)
+            {
+                errorHistory.Add(network.E_error_avr[i]);
+            }
+            DrawErrorChart(errorHistory.ToArray());
+            await WarningDialog.ShowInformationAsync("Тестирование успешно завершено.");
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception error)
+        {
+            label_Output.Text = "Ошибка";
+            label_Probability.Text = error.Message;
+        }
+        finally
+        {
+            button_Testing.IsEnabled = button_Training.IsEnabled = button_Recognize.IsEnabled = true;
         }
     }
 
@@ -97,10 +135,10 @@ public partial class FormMain : Window
     {
         ErrorChart.Children.Clear();
         const double left = 66, top = 12, width = 516, height = 274;
-        int epochs = errors.Length > 1 ? errors.Length : 200;
+        int epochs = Math.Max(5, errors.Length);
         double maxError = errors.Where(double.IsFinite).DefaultIfEmpty(0).Max();
-        const double yStep = 0.01;
-        int yTicks = Math.Max(5, (int)Math.Ceiling(maxError / yStep));
+        const int yTicks = 5;
+        double yStep = Math.Max(1, Math.Ceiling(maxError / (yTicks * 0.001))) * 0.001;
         double scale = yTicks * yStep;
 
         void AddLine(double x1, double y1, double x2, double y2)
@@ -128,15 +166,17 @@ public partial class FormMain : Window
         {
             double y = top + (1 - (double)tick / yTicks) * height;
             AddLine(left, y, left + width, y);
-            AddLabel((tick * yStep).ToString("0.00"), 4, y - 8);
+            AddLabel((tick * yStep).ToString("0.000"), 4, y - 8);
         }
 
-        for (int tick = 0; tick <= 5; tick++)
+        int xTicks = Math.Min(5, epochs - 1);
+        for (int tick = 0; tick <= xTicks; tick++)
         {
-            double fraction = tick / 5.0;
+            int epoch = 1 + (int)Math.Round((double)tick * (epochs - 1) / xTicks);
+            double fraction = (double)(epoch - 1) / (epochs - 1);
             double x = left + fraction * width;
             AddLine(x, top, x, top + height);
-            AddLabel((1 + (int)Math.Round(fraction * (epochs - 1))).ToString(), x - 8, top + height + 5);
+            AddLabel(epoch.ToString(), x - 8, top + height + 5);
         }
 
         AddLabel("Эпоха", left + width / 2 - 16, top + height + 28);

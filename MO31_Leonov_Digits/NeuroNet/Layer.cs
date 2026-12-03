@@ -16,8 +16,8 @@ abstract class Layer
     string pathFileWeights; // путь к файлу синаптических весов для нейросети
     protected int numofneurons; // число нейронов текущего слоя
     protected int numofprevneurons; // число нейронов предыдущего слоя
-    protected const double learningrate = 0.0005d; // скорость обучения
-    protected const double momentum = 0.00d; // момент инерции
+    protected const double learningrate = 0.025d; // скорость обучения
+    protected const double momentum = 0.45d; // момент инерции
     protected double[,] lastdeltaweights; // веса предыдущей итерации обучения
     protected Neuron[] neurons; // массив нейронов текущего слоя
     private readonly NeuronType neuronType;
@@ -60,11 +60,13 @@ abstract class Layer
         lastdeltaweights = new double[non, nopn + 1];
     }
 
+    private string InitialPath => Path.Combine(pathDirWeights, "memory", Path.GetFileName(pathFileWeights));
+
     // Асинхронное создание слоя позволяет дождаться кнопки ОК без блокировки интерфейса.
     internal async Task InitializeAsync()
     {
         double[,] Weights; // временный массив синаптических весов текущего слоя
-        string initialPath = Path.Combine(pathDirWeights, "memory", Path.GetFileName(pathFileWeights));
+        string initialPath = InitialPath;
 
         // определяет, существует ли pathFileWeights — файл синаптических весов текущего слоя
         if (File.Exists(pathFileWeights))

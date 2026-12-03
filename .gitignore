@@ -19,3 +19,4 @@ Thumbs.db
 **/train.txt
 **/test.txt
 **/memory/
+!/MO31_Leonov_Digits/memory/

@@ -25,7 +25,7 @@
 
     <Grid ColumnDefinitions="305,*">
     <StackPanel Grid.Column="0"
-                Spacing="16"
+                Spacing="8"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center">
         <UniformGrid Rows="5"
@@ -71,6 +71,14 @@
                 Height="40"
                 HorizontalContentAlignment="Center" />
 
+        <Button x:Name="button_Testing"
+                Click="button_Testing_Click"
+                Content="Тестировать"
+                TabIndex="17"
+                Width="225"
+                Height="40"
+                HorizontalContentAlignment="Center" />
+
         <TextBlock x:Name="label_Output"
                    Text="out"
                    FontSize="36"
@@ -84,7 +92,7 @@
         <StackPanel Spacing="4">
             <TextBlock Text="Правильная цифра" />
             <NumericUpDown x:Name="numericUpDown_NecessaryOutput"
-                           TabIndex="17"
+                           TabIndex="18"
                            Width="225"
                            Height="40"
                            Minimum="0"
@@ -101,7 +109,7 @@
         <Button x:Name="ButtonSaveTrainSample"
                 Click="ButtonSaveTrainSample_Click"
                 Content="Сохранить обучающую"
-                TabIndex="18"
+                TabIndex="19"
                 Width="225"
                 Height="40"
                 HorizontalContentAlignment="Center" />
@@ -109,7 +117,7 @@
         <Button x:Name="ButtonSaveTestSample"
                 Click="ButtonSaveTestSample_Click"
                 Content="Сохранить тестовую"
-                TabIndex="19"
+                TabIndex="20"
                 Width="225"
                 Height="40"
                 HorizontalContentAlignment="Center" />

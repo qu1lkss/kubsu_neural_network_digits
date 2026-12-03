@@ -12,7 +12,7 @@ class Neuron
     private double derivative; // производная
 
     // константы для функции активации
-    private double a = 0.01d;
+    private const double a = 0.95d; // наклон Leaky ReLU для отрицательных значений
 
     // свойства
     public double[] Weights { get => weights; set => weights = value; }

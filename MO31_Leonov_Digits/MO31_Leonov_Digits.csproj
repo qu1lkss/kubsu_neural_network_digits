@@ -7,8 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Update="memory/*_memory.csv" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <InitialWeight Include="memory/*_memory.csv" />
     <PackageReference Include="Avalonia" Version="12.1.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.1.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.2" />
   </ItemGroup>
+  <Target Name="RestoreInitialWeightsOnBuild" AfterTargets="Build">
+    <Copy SourceFiles="@(InitialWeight)" DestinationFolder="$(TargetDir)" />
+  </Target>
 </Project>

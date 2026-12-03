@@ -7,8 +7,8 @@ class Network
     //все слои сети
     private InputLayer input_layer = null;
     private HiddenLayer hidden_layer1 = new HiddenLayer(70, 15, NeuronType.Hidden, "HiddenLayer1");
-    private HiddenLayer hidden_layer2 = new HiddenLayer(30, 70, NeuronType.Hidden, "HiddenLayer2");
-    private OutputLayer output_layer = new OutputLayer(10, 30, NeuronType.Output, "OutputLayer");
+    private HiddenLayer hidden_layer2 = new HiddenLayer(36, 70, NeuronType.Hidden, "HiddenLayer2");
+    private OutputLayer output_layer = new OutputLayer(10, 36, NeuronType.Output, "OutputLayer");
 
     private double[] fact = new double[10];//массив фактического выхода сети
     private double[] e_error_avr;// среднее значение энергии ошибки эпохи обучения
@@ -45,7 +45,7 @@ class Network
         input_layer = new InputLayer(NetworkMode.Train); // инициализация входного слоя для
                                                          // формирования множества обучающих образцов
 
-        int epoches = 200; // количество эпох обучения
+        int epoches = 5; // количество эпох обучения
         double tmpSumError; // временная переменная суммы ошибок
         double[] errors; // вектор (массив) сигнала ошибки выходного слоя
         double[] temp_gsums1; // вектор градиента 1-го скрытого слоя
@@ -93,5 +93,46 @@ class Network
         await hidden_layer1.SaveWeightsAsync();
         await hidden_layer2.SaveWeightsAsync();
         await output_layer.SaveWeightsAsync();
+    }
+
+    //тестирование сети
+    public void Test()
+    {
+        input_layer = new InputLayer(NetworkMode.Test); // инициализация входного слоя для формирования множества тестовых образов
+        int epoches = 2; // количество эпох тестирования
+        double tmpSumError; // временная переменная суммы ошибок
+        double[] errors; // вектор (массив) сигнала ошибки выходного слоя
+
+        e_error_avr = new double[epoches];
+        for (int k = 0; k < epoches; k++) // перебор эпох тестирования
+        {
+            e_error_avr[k] = 0; // вначале каждой эпохи обучения значение средней энергии ошибки эпохи обнуляется
+            //input_layer.Shuffling_Array_Rows(input_layer.Testset); //перетасовка тестовой выборки методом Фишера-Йетса
+            for (int i = 0; i < input_layer.Testset.GetLength(0); i++)
+            {
+                double[] tmpTest = new double[15];
+                for (int j = 0; j < tmpTest.Length; j++)
+                    tmpTest[j] = input_layer.Testset[i, j + 1];
+
+                //прямой проход
+                ForwardPass(tmpTest);// прямой проход тестового образа
+
+                //вычисление ошибки по итерации
+                tmpSumError = 0; // для каждого обучающего образа среднее значение ошибки этого образа обнуляется
+                errors = new double[fact.Length]; // переопределение массива сигнала ошибки выходного слоя
+                for (int x = 0; x < errors.Length; x++)
+                {
+                    if (x == input_layer.Testset[i, 0]) // если номер выходного нейрона совпадает с заданным откликом
+                        errors[x] = 1.0 - fact[x];
+                    else
+                        errors[x] = -fact[x]; // errors[x] = 0.0 - net.fact[x];
+
+                    tmpSumError += errors[x] * errors[x] / 2; // энергия ошибки 0.5*err^2
+                }
+                e_error_avr[k] += tmpSumError / errors.Length; // суммарное значение энергии ошибки
+            }
+            e_error_avr[k] /= input_layer.Testset.GetLength(0); // среднее значение энергии ошибки k-ой эпохи
+        }
+        input_layer = null; // обнуление (уборка) входного слоя
     }
 }
