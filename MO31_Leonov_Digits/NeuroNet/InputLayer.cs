@@ -5,6 +5,8 @@ namespace MO31_Leonov_Digits.NeuroNet;
 
 class InputLayer
 {
+    private readonly Random random = new Random(42); // воспроизводимый порядок примеров по эпохам
+
     // Поля
     private double[,] trainset; // 100 изображений в обучающей выборке
     private double[,] testset;  // 10 изображений в тестовой выборке
@@ -60,8 +62,6 @@ class InputLayer
     public void Shuffling_Array_Rows(double[,] arr)
     {
         int j; // номер случайно выбранной строки
-
-        Random random = new Random(); // генератор псевдослучайных чисел
 
         int columns = arr.GetLength(1);
         for (int row = arr.GetLength(0) - 1; row > 0; row--)

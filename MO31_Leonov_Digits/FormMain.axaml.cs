@@ -6,7 +6,6 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using MO31_Leonov_Digits.NeuroNet;
-
 namespace MO31_Leonov_Digits;
 
 public partial class FormMain : Window
@@ -135,10 +134,10 @@ public partial class FormMain : Window
     {
         ErrorChart.Children.Clear();
         const double left = 66, top = 12, width = 516, height = 274;
-        int epochs = Math.Max(5, errors.Length);
+        int epochs = Math.Max(Network.TrainingEpochs, errors.Length);
         double maxError = errors.Where(double.IsFinite).DefaultIfEmpty(0).Max();
-        const int yTicks = 5;
-        double yStep = Math.Max(1, Math.Ceiling(maxError / (yTicks * 0.001))) * 0.001;
+        const double yStep = 0.01;
+        int yTicks = Math.Max(5, (int)Math.Ceiling(maxError / yStep));
         double scale = yTicks * yStep;
 
         void AddLine(double x1, double y1, double x2, double y2)
@@ -166,7 +165,7 @@ public partial class FormMain : Window
         {
             double y = top + (1 - (double)tick / yTicks) * height;
             AddLine(left, y, left + width, y);
-            AddLabel((tick * yStep).ToString("0.000"), 4, y - 8);
+            AddLabel((tick * yStep).ToString("0.00"), 4, y - 8);
         }
 
         int xTicks = Math.Min(5, epochs - 1);

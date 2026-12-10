@@ -4,16 +4,36 @@ namespace MO31_Leonov_Digits.NeuroNet;
 
 class Network
 {
+    internal const int TrainingEpochs = 5;
+
     //все слои сети
     private InputLayer input_layer = null;
-    private HiddenLayer hidden_layer1 = new HiddenLayer(70, 15, NeuronType.Hidden, "HiddenLayer1");
-    private HiddenLayer hidden_layer2 = new HiddenLayer(36, 70, NeuronType.Hidden, "HiddenLayer2");
-    private OutputLayer output_layer = new OutputLayer(10, 36, NeuronType.Output, "OutputLayer");
+    private HiddenLayer hidden_layer1 = new HiddenLayer(70, 15, NeuronType.Hidden, "HiddenLayer1") { LearningRate = 0.0015857d };
+    private HiddenLayer hidden_layer2 = new HiddenLayer(36, 70, NeuronType.Hidden, "HiddenLayer2") { LearningRate = 1.1432d };
+    private OutputLayer output_layer = new OutputLayer(10, 36, NeuronType.Output, "OutputLayer") { LearningRate = 0.0015519d };
 
     private double[] fact = new double[10];//массив фактического выхода сети
     private double[] e_error_avr;// среднее значение энергии ошибки эпохи обучения
 
     // свойства
+    public double HiddenLayer1LearningRate
+    {
+        get => hidden_layer1.LearningRate;
+        set => hidden_layer1.LearningRate = value;
+    }
+
+    public double HiddenLayer2LearningRate
+    {
+        get => hidden_layer2.LearningRate;
+        set => hidden_layer2.LearningRate = value;
+    }
+
+    public double OutputLayerLearningRate
+    {
+        get => output_layer.LearningRate;
+        set => output_layer.LearningRate = value;
+    }
+
     public double[] Fact { get => fact; } //массив фактического выхода сети
 
     // среднее значение энергии ошибки эпохи обучения
@@ -45,14 +65,13 @@ class Network
         input_layer = new InputLayer(NetworkMode.Train); // инициализация входного слоя для
                                                          // формирования множества обучающих образцов
 
-        int epoches = 5; // количество эпох обучения
         double tmpSumError; // временная переменная суммы ошибок
         double[] errors; // вектор (массив) сигнала ошибки выходного слоя
         double[] temp_gsums1; // вектор градиента 1-го скрытого слоя
         double[] temp_gsums2; // вектор градиента 2-го скрытого слоя
 
-        e_error_avr = new double[epoches];
-        for (int k = 0; k < epoches; k++) // перебор эпох обучения
+        e_error_avr = new double[TrainingEpochs];
+        for (int k = 0; k < TrainingEpochs; k++) // перебор эпох обучения
         {
             e_error_avr[k] = 0; // в начале каждой эпохи обучения значение средней энергии ошибки обнуляется
             input_layer.Shuffling_Array_Rows(input_layer.Trainset); // перетасовка обучающей выборки

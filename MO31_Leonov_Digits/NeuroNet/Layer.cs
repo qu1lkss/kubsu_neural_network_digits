@@ -16,13 +16,25 @@ abstract class Layer
     string pathFileWeights; // путь к файлу синаптических весов для нейросети
     protected int numofneurons; // число нейронов текущего слоя
     protected int numofprevneurons; // число нейронов предыдущего слоя
-    protected const double learningrate = 0.025d; // скорость обучения
-    protected const double momentum = 0.45d; // момент инерции
+    private double learningRate;
+    protected const double momentum = 0.3d; // момент инерции
     protected double[,] lastdeltaweights; // веса предыдущей итерации обучения
     protected Neuron[] neurons; // массив нейронов текущего слоя
     private readonly NeuronType neuronType;
 
     // Свойства
+    public required double LearningRate // скорость обучения слоя
+    {
+        get => learningRate;
+        set
+        {
+            if (!double.IsFinite(value) || value < 0)
+                throw new ArgumentOutOfRangeException(nameof(value), "Скорость обучения должна быть конечным неотрицательным числом.");
+
+            learningRate = value;
+        }
+    }
+
     public double[] Data // передача входных данных на нейроны слоя и активация нейронов
     {
         set
@@ -237,6 +249,19 @@ abstract class Layer
             Directory.CreateDirectory(directory);
         }
         File.WriteAllLines(path, lines);
+    }
+
+    // Момент Нестерова: веса хранятся в точке опережения, где вычисляется градиент.
+    protected void UpdateNeuronWeights(int i, double errorSignal)
+    {
+        for (int n = 0; n <= numofprevneurons; n++)
+        {
+            double input = n == 0 ? 1.0 : neurons[i].Inputs[n - 1];
+            double step = LearningRate * input * errorSignal;
+            double velocity = momentum * lastdeltaweights[i, n] + step;
+            lastdeltaweights[i, n] = velocity;
+            neurons[i].Weights[n] += step + momentum * velocity;
+        }
     }
 
     abstract public void Recognize(Network net, Layer nextLayer);//для прямых проходов
